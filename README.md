@@ -1,21 +1,21 @@
-# 📸 WeChat LivePhoto Unlock（微信实况照片解锁）
+# 📸 WeChat LivePhoto Unlock（微信实况照片解锁 · LSPosed 下游版）
 
 > 让**非白名单机型 / 旧系统**的 Android 微信完整支持**实况照片（Live Photo / Live 动图）**——相册 LIVE 角标识别、聊天预览发送、视频提取播放，全链路打通。
 
 <p align="center">
-  <b>LSPosed 版</b> · <b>Zygisk 版</b> 双方案任选
+  <b>LSPosed 版</b>（上游 fork 下游优化）
 </p>
 
 ## 🔗 上下游关系
 
-本仓库包含两个版本，来源不同，请勿混淆：
+本仓库是上游项目 [**TYOPXN360/wechat-livephoto-unlock**](https://github.com/TYOPXN360/wechat-livephoto-unlock) 的 **fork**，`DexProbe.kt` 与 Hook 核心逻辑源自上游，感谢原作者 [@TYOPXN360](https://github.com/TYOPXN360) 的开源分享！
 
-| 版本 | 与上游项目的关系 | 维护 / 构建 |
-|---|---|---|
-| **LSPosed 版**（`LSPosed/`） | **下游二次开发**：基于上游项目 [TYOPXN360/wechat-livephoto-unlock](https://github.com/TYOPXN360/wechat-livephoto-unlock)，`DexProbe.kt` 与 Hook 核心逻辑源自上游 | 本仓库在上游基础上做流式提取、共享核心等优化后发布；原版与最新进展请看上游仓库 |
-| **Zygisk 版**（`Zygisk/`） | **本仓库自己的版本**：纯 Zygisk + Pine Hook 注入路线，上游项目没有对应的 Zygisk 版本 | 源码在本仓库 `Zygisk/source/`，由本仓库自行编译打包发布，不使用上游项目的构建产物 |
+| 分支 | 说明 |
+|---|---|
+| `main` | 与上游同步的上游代码（上游完整提交历史） |
+| `downstream`（默认分支） | 本仓库的下游优化版：基于上游 v2.11.1 基线，加入流式提取、共享核心 `common/LivePhotoCodec.java`、DexProbe 缓存等优化，下游提交接在上游历史之后 |
 
-两个版本共用本仓库的共享核心 `common/LivePhotoCodec.java`（编解码 / 检测 / 配置键表），许可证同为 GPL-3.0-or-later（见文末「许可证」）。
+> 🛠 **Zygisk 版已分离为单独项目**：[lyg1106-cell/wechat-livephoto-unlock-zygisk](https://github.com/lyg1106-cell/wechat-livephoto-unlock-zygisk)（本仓库自研、自行编译打包，上游没有对应的 Zygisk 版本）。两版不要同时启用。
 
 ---
 
@@ -33,6 +33,7 @@
 
 ---
 
+---
 ## ✨ 功能特性
 
 - ✅ **相册 LIVE 角标识别** — 兼容小米 / 魅族 / 抖音 / Google Motion Photo 等主流实况格式
@@ -45,50 +46,23 @@
 
 ---
 
-## 📦 两个版本
+---
+## 📦 LSPosed 版（下游优化）
 
-### 1️⃣ LSPosed 版（`LSPosed/`）
-
-基于 **libxposed API 102** 的成熟方案。
-
-> 🙏 **来源与致谢**：本仓库的 **LSPosed 版**基于 [@TYOPXN360](https://github.com/TYOPXN360) 的开源项目 [**TYOPXN360/wechat-livephoto-unlock**](https://github.com/TYOPXN360/wechat-livephoto-unlock) 二次开发，`DexProbe.kt` 与 Hook 核心逻辑（`LivePhotoUnlockHook-enhanced.kt`）源自该项目。本仓库在此基础上做了流式提取、共享核心（`common/LivePhotoCodec.java`）等优化。感谢原作者的开源分享！如需原版或最新进展，请前往上游仓库。（Zygisk 版为本仓库自己的版本，与上游无关，见下方「Zygisk 版」说明。）
+基于 **libxposed API 102**。下游优化源码在 `LSPosed/`，与上游工程结构（`app/`）并存于本分支；共享核心在 `common/`。
 
 **安装步骤**：
-1. 安装 `LSPosed-backup.apk`
+1. 前往 [Releases](https://github.com/lyg1106-cell/wechat-livephoto-unlock/releases) 下载 `livephoto-unlock-v2.1.0.apk` 并安装
 2. 打开 LSPosed 管理器 → 模块 → 启用 **LivePhotoUnlock**
 3. 作用域勾选 **微信（com.tencent.mm）**
 4. 强制停止微信并重新打开
 
 **文件**：
-- `LSPosed-backup.apk` — 模块 APK（v2.1 起移除重复的 `LivePhotoUnlock-enhanced-v2.apk`，与其字节完全相同）
-- `LivePhotoUnlockHook-enhanced.kt` / `DexProbe.kt` — 源码
-- `../../common/LivePhotoCodec.java` — 与 Zygisk 版共用的纯 JVM 共享核心（编解码/检测/配置键表）；LSPosed 构建时把 `common` 加入 sourceSets 即可
-
-### 2️⃣ 共享核心（`common/`，v2.1 新增）
-
-纯 JVM、无 Android 依赖：`me.livephoto.common.LivePhotoCodec`。
-LSPosed（Kotlin）与 Zygisk（Java）共用一套实现，修一处两边生效：
-MP4 box 解析（ftyp/mvhd/tkhd）、实况文件检测、内嵌视频定位与流式拷贝、
-expt JSON 构造、Repairer 配置键表。
-
-### 3️⃣ Zygisk 版（`Zygisk/`）
-
-纯 Zygisk 方案，**无需 LSPosed**，通过 **Pine Hook 引擎**注入。
-
-> 🛠 **本仓库自行编译的版本**：上游项目只有 LSPosed 版，没有 Zygisk 版。本版源码（`Zygisk/source/`，含 Java 业务层与 native 注入层）与模块包均由本仓库自行编译打包发布，与 LSPosed 版共用 `common/LivePhotoCodec.java` 共享核心。
-
-**安装步骤**：
-1. KernelSU / Magisk → 安装模块 `LivePhotoUnlock-Zygisk-v2.1.1.zip`
-2. 重启手机
-3. 打开微信即可使用
-
-**文件**：
-- `LivePhotoUnlock-Zygisk-v2.1.1.zip` — 模块包
-- `source/` — 完整源码（含 `module.prop` / `post-fs-data.sh` / `customize.sh` 打包脚本）
-- `livephoto_module-v4.dex` — 旧版业务 dex（已废弃，v2.1.1 起由源码构建）
+- `LSPosed/LivePhotoUnlockHook-enhanced.kt` / `LSPosed/DexProbe.kt` — 下游优化源码
+- `common/LivePhotoCodec.java` — 纯 JVM 共享核心（编解码/检测/配置键表，与 Zygisk 版共用）；构建时把 `common` 加入 sourceSets 即可
+- `app/` — 上游工程结构（基线 v2.11.1）
 
 ---
-
 ## 🛠 技术原理
 
 微信所有官方 APK 中的 `com.motion.core.LivePhotoCore` 都是**桩类**（initCore 返回 -1000、isLivePhoto 返回空表），厂商白名单只决定是否创建核心实例，不提供实现本身。本模块通过**模拟真核心**实现完整功能：
@@ -119,28 +93,22 @@ expt JSON 构造、Repairer 配置键表。
 
 ---
 
+---
 ## ⚠️ 注意事项
 
-- ⚠️ **两版不能同时启用**（会冲突导致微信崩溃 SIGSEGV）
+- ⚠️ **与 Zygisk 版不能同时启用**（会冲突导致微信崩溃 SIGSEGV）
 - ⚠️ 使用 Xposed / Zygisk 注入**可能触发微信风控**，**强烈建议先小号测试**
 - ⚠️ **8.0.63~8.0.68** 早期版本实况识别走系统探测，模块兼容但不保证显示 LIVE 角标
-- 微信升级后混淆类名会变化，Zygisk 版已内置 DexProbe 动态探测应对
+- 微信升级后混淆类名会变化，已内置 DexProbe 动态探测应对
 
 ---
 
+---
 ## 📥 下载
 
-前往 [**Releases**](https://github.com/lyg1106-cell/wechat-livephoto-unlock/releases) 下载最新版本。
+前往 [**Releases**](https://github.com/lyg1106-cell/wechat-livephoto-unlock/releases) 下载 LSPosed 版 APK。Zygisk 版请前往 [wechat-livephoto-unlock-zygisk](https://github.com/lyg1106-cell/wechat-livephoto-unlock-zygisk/releases)。
 
 ---
-
-## 🆕 v2.1.1（2026-10-09，Zygisk 版）
-
-- dex 用 v2.1 源码重新构建（含共享核心 `LivePhotoCodec`，旧 ZIP 内 dex 还是 v2.0 前版本）
-- `DexProbe` 删除废弃代码；微信 APK 路径优先用 `Context.sourceDir` 获取，不再硬扫 `/data/app`
-- `post-fs-data.sh` / `customize.sh` 的 `chown` 改动态获取微信 UID（原来写死的 `u0_a281` 换机失效）
-- `module.prop` / 打包脚本提为正式源码文件；native `.so` 未改动，复用旧版
-
 ## 🆕 v2.1 优化（2026-10-08）
 
 **性能（高优先级）**
@@ -159,12 +127,14 @@ expt JSON 构造、Repairer 配置键表。
 
 ---
 
+---
 ## 📜 许可证
 
 本项目采用 [GNU General Public License v3.0 or later](LICENSE) 许可证（SPDX: GPL-3.0-or-later），与 LSPosed 版源项目 [TYOPXN360/wechat-livephoto-unlock](https://github.com/TYOPXN360/wechat-livephoto-unlock) 保持一致。
 
 ---
 
+---
 ## 📄 免责声明
 
 本项目仅用于**技术研究和学习**。使用本模块可能触发微信风控（账号异常、功能受限、封号等），开发者不承担任何责任。请勿用于任何商业用途。
