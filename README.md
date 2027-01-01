@@ -6,6 +6,17 @@
   <b>LSPosed 版</b> · <b>Zygisk 版</b> 双方案任选
 </p>
 
+## 🔗 上下游关系
+
+本仓库包含两个版本，来源不同，请勿混淆：
+
+| 版本 | 与上游项目的关系 | 维护 / 构建 |
+|---|---|---|
+| **LSPosed 版**（`LSPosed/`） | **下游二次开发**：基于上游项目 [TYOPXN360/wechat-livephoto-unlock](https://github.com/TYOPXN360/wechat-livephoto-unlock)，`DexProbe.kt` 与 Hook 核心逻辑源自上游 | 本仓库在上游基础上做流式提取、共享核心等优化后发布；原版与最新进展请看上游仓库 |
+| **Zygisk 版**（`Zygisk/`） | **本仓库自己的版本**：纯 Zygisk + Pine Hook 注入路线，上游项目没有对应的 Zygisk 版本 | 源码在本仓库 `Zygisk/source/`，由本仓库自行编译打包发布，不使用上游项目的构建产物 |
+
+两个版本共用本仓库的共享核心 `common/LivePhotoCodec.java`（编解码 / 检测 / 配置键表），许可证同为 GPL-3.0-or-later（见文末「许可证」）。
+
 ---
 
 ## ✅ 版本兼容性（重要）
@@ -40,7 +51,7 @@
 
 基于 **libxposed API 102** 的成熟方案。
 
-> 🙏 **来源与致谢**：本仓库的 **LSPosed 版**基于 [@TYOPXN360](https://github.com/TYOPXN360) 的开源项目 [**TYOPXN360/wechat-livephoto-unlock**](https://github.com/TYOPXN360/wechat-livephoto-unlock) 二次开发，`DexProbe.kt` 与 Hook 核心逻辑（`LivePhotoUnlockHook-enhanced.kt`）源自该项目。本仓库在此基础上做了流式提取、共享核心（`common/LivePhotoCodec.java`）等优化，并另行提供 Zygisk 版。感谢原作者的开源分享！如需原版或最新进展，请前往原项目仓库。
+> 🙏 **来源与致谢**：本仓库的 **LSPosed 版**基于 [@TYOPXN360](https://github.com/TYOPXN360) 的开源项目 [**TYOPXN360/wechat-livephoto-unlock**](https://github.com/TYOPXN360/wechat-livephoto-unlock) 二次开发，`DexProbe.kt` 与 Hook 核心逻辑（`LivePhotoUnlockHook-enhanced.kt`）源自该项目。本仓库在此基础上做了流式提取、共享核心（`common/LivePhotoCodec.java`）等优化。感谢原作者的开源分享！如需原版或最新进展，请前往上游仓库。（Zygisk 版为本仓库自己的版本，与上游无关，见下方「Zygisk 版」说明。）
 
 **安装步骤**：
 1. 安装 `LSPosed-backup.apk`
@@ -53,16 +64,18 @@
 - `LivePhotoUnlockHook-enhanced.kt` / `DexProbe.kt` — 源码
 - `../../common/LivePhotoCodec.java` — 与 Zygisk 版共用的纯 JVM 共享核心（编解码/检测/配置键表）；LSPosed 构建时把 `common` 加入 sourceSets 即可
 
-### 3️⃣ 共享核心（`common/`，v2.1 新增）
+### 2️⃣ 共享核心（`common/`，v2.1 新增）
 
 纯 JVM、无 Android 依赖：`me.livephoto.common.LivePhotoCodec`。
 LSPosed（Kotlin）与 Zygisk（Java）共用一套实现，修一处两边生效：
 MP4 box 解析（ftyp/mvhd/tkhd）、实况文件检测、内嵌视频定位与流式拷贝、
 expt JSON 构造、Repairer 配置键表。
 
-### 2️⃣ Zygisk 版（`Zygisk/`）
+### 3️⃣ Zygisk 版（`Zygisk/`）
 
 纯 Zygisk 方案，**无需 LSPosed**，通过 **Pine Hook 引擎**注入。
+
+> 🛠 **本仓库自行编译的版本**：上游项目只有 LSPosed 版，没有 Zygisk 版。本版源码（`Zygisk/source/`，含 Java 业务层与 native 注入层）与模块包均由本仓库自行编译打包发布，与 LSPosed 版共用 `common/LivePhotoCodec.java` 共享核心。
 
 **安装步骤**：
 1. KernelSU / Magisk → 安装模块 `LivePhotoUnlock-Zygisk-v2.1.1.zip`
