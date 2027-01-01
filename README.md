@@ -146,6 +146,12 @@ expt JSON 构造、Repairer 配置键表。
 
 ---
 
+## 📜 许可证
+
+本项目采用 [GNU General Public License v3.0 or later](LICENSE) 许可证（SPDX: GPL-3.0-or-later），与 LSPosed 版源项目 [TYOPXN360/wechat-livephoto-unlock](https://github.com/TYOPXN360/wechat-livephoto-unlock) 保持一致。
+
+---
+
 ## 📄 免责声明
 
 本项目仅用于**技术研究和学习**。使用本模块可能触发微信风控（账号异常、功能受限、封号等），开发者不承担任何责任。请勿用于任何商业用途。
